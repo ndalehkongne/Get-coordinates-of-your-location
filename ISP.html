@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Location Access Demo</title>
+    <style>
+        #locationResult { margin-top: 20px; padding: 10px; border: 1px solid #ddd; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Get My Location</h1>
+    <button onclick="getLocation()">Allow Location Access</button>
+    <div id="locationResult"></div>
+
+    <script>
+        function getLocation() {
+            const resultDiv = document.getElementById("locationResult");
+            
+            if (!navigator.geolocation) {
+                resultDiv.innerHTML = "<p class='error'>Geolocation is not supported by your browser.</p>";
+                return;
+            }
+
+            // Clear previous results
+            resultDiv.innerHTML = "<p>Waiting for permission...</p>";
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    resultDiv.innerHTML = `
+                        <strong>Location fetched successfully:</strong><br>
+                        Latitude: ${latitude.toFixed(4)}<br>
+                        Longitude: ${longitude.toFixed(4)}<br>
+                        <small>(Approximate location based on GPS/WiFi)</small>
+                    `;
+                },
+                (error) => {
+                    let errorMessage;
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = "You denied the location request. Enable permissions in browser settings.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = "Location unavailable (check WiFi/GPS).";
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = "Request timed out. Try again.";
+                            break;
+                        default:
+                            errorMessage = "Unknown error occurred.";
+                    }
+                    resultDiv.innerHTML = `<p class='error'>Error: ${errorMessage}</p>`;
+                },
+                { 
+                    enableHighAccuracy: true,  // Prioritize GPS if available
+                    timeout: 10000,            // 10-second timeout
+                    maximumAge: 0              // Force fresh location data
+                }
+            );
+        }
+    </script>
+</body>
+</html>
